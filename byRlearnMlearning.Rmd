@@ -1,0 +1,735 @@
+---
+title: "Rによる機械学習第3版"
+author: "Taro Yabuki"
+date: "2026-11-18"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+
+head(cars)
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+---
+title: "Ｒによる機械学習　第３版"
+author: "Brett Lantz"
+date: "2026-10-29"
+output: html_document
+
+3版のﾌｧｲﾙは
+
+https://github.com/dataspelunking/MLwR/
+
+---
+
+
+第4版は日本未発売。
+第4版のコードやサンプルデータは GitHub - PacktPublishing/Machine-Learning-with-R-Fourth-Edition で公開されています。
+
+• 書籍の購入や詳細は Amazon (Machine Learning with R, Fourth Edition) から確認で
+
+
+
+```{r setup2, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars2}
+
+head(cars)
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure2, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+このファイルはﾏｰｸダウン形式です。
+ﾌﾟﾛｸﾞﾗﾑ部は　Ctrl + Alt + Iでチャンクを出す。
+ｻﾝﾌﾟﾙコードの場所
+
+ctrl+　ｸﾘｯｸで開きます。
+
+https://github.com/dataspelunking/MLwR/
+
+CSVを読み込む
+
+方法3: CSVをドラッグ＆ドロップ
+
+githubから直接読む。
+
+```{r}
+data <- read.csv(
+  "https://raw.githubusercontent.com/dataspelunking/MLwR/master/Machine%20Learning%20with%20R%20(3rd%20Ed.)/Chapter02/usedcars.csv"
+)
+
+head(data)
+```
+#onedrive中のcsvを読み込むには
+#usedcars.csvの保存場所
+# C:\Users\user\OneDrive\Dailytask\csv\usedcars.csv
+
+# OneDrive フォルダの場所は環境変数から取得できます
+```{r}
+
+onedrive <- Sys.getenv("OneDrive")
+
+path <- file.path(onedrive, "Dailytask", "csv", "usedcars.csv")
+
+
+# 存在確認
+file.exists(path)
+
+# 読み込み
+data2 <- read.csv(path, stringsAsFactors = FALSE)
+str(data2)
+
+```
+
+
+
+
+```{r}
+list.files()
+
+```
+
+osit Cloudの場合は、プロジェクトを削除しない限り、アップロードしたCSVファイルは残ります。
+
+例えば、
+
+usedcars.csv をアップロード
+Posit Cloudを終了
+その後、同じプロジェクトを開くなら、再アップロードしなくても
+
+```{r}
+#data <- read.csv("usedcars.csv")
+#head(data)
+
+#保存場所を見るなら
+
+getwd()
+
+```
+
+*************************************** 
+               第二章
+          データ管理と理解
+***************************************
+
+ベクトル型には以下の種類がある
+・integer 小数点以下がない
+・double  小数点以下あり
+・charactor テキストデータ
+・logical
+
+特種値
+NA  欠損値
+NULL　なんもない
+
+3人の患者のデータを含むベクトルを作成する。
+患者名：CHRACTOR
+体温　double
+診断結果　logical(trueは罹患）
+)
+
+ﾌﾟﾛｸﾞﾗﾑ部は　Ctrl + Alt + Iでチャンクを出す
+
+```{r}
+name<-c("jhon","jane","steve")
+temp<-c(98.1,98.6,101.4)
+flu<-c(FALSE,FALSE,TRUE)
+
+temp[2]
+
+flu[1:2]  #1から始まる。
+
+temp[-2]　#要素を除外する
+
+temp[c(TRUE,TRUE,FALSE)]　#最初の２つだけ取り出す
+
+```
+
+2.1.2 因子　  factor
+名義特徴量の格納にはfactorが便利。
+factorはベクトルの特別物で⓵名義特徴量⓶順序特徴量を使
+うときに使用する。
+性別などは文字ベクトルではなくこれがいい。
+男ー１　女ー２　で示されるのでﾒﾓﾘ節約できるからだ。
+このようにｶﾃｺﾞﾗﾘ値の特徴量をfactorで記述するとRは適切に処理する。
+
+```{r}
+gend<-factor(c("MALE","FEMALE","MALE"))
+
+gend
+
+```
+これでgenを指定したときはカテゴリ値がFEMALE MALEの集合に
+限定される。
+追加するには
+
+
+```{r}
+blod<-factor(c("O","AB","A"),levels=c("O","AB","A","B"))
+blod
+
+```
+factorで順序特徴量を使う
+軽症→中等症→重症
+
+```{r}
+sbl<-factor(c("SEVERE","MILD","MODERATE"),
+            levels=c("MILD","MODERATE","SEVERE"),ordered = TRUE)
+
+#ordered = TRUE　が必要
+
+sbl
+
+```
+
+患者の各症状が中等よりも重症かどうかチェックできる。
+```{r}
+sbl > "MODERATE"
+
+```
+
+
+2.1.3 リスト
+リストも因子と同じくﾍﾞｸﾄﾙを順序を持つ要素として格納できる。
+違いは異なるデータ型の要素をまとめることができる。
+
+```{r}
+
+sub1<-list(name1=name[1],
+temp1=temp[1],
+flu1=flu[1],
+gend1=gend[1],
+blod1=blod[1],
+sbl1=sbl[1])
+
+
+
+```
+このデータを調べるとき以下の通りリストを使ってすべての値を1つのｵﾌﾞｼﾞｪｸﾄにまとめることができる。
+
+リストは順番を維持できるので位置指定でアクセスできる
+```{r}
+sub1[2]
+```
+
+
+```{r}
+# sub1[2]*2  #エラーになる。箱の中身自体は選べない。
+
+
+
+# その場合は以下の通り[[]]
+
+#リストの要素自体（箱の中身）を選択するには[[]] を使う
+
+
+
+sub1[[2]]
+
+sub1[[2]]*2
+
+
+```
+リストの要素にアクセスするには名前を使うべき。
+そのためにはリスト名の後に $ を付ける。
+
+```{r}
+sub1$temp
+
+```
+
+名前を使えば複数の要素を取得可能。
+以下のｺﾏﾝﾄﾞはsub1リストのtempとfluの２要素だけ含まれた
+サブセットを作成する。
+
+```{r}
+sub1[c("temp1","flu1")]
+```
+
+2.1.4  データフレーム　
+一番重要なデータ構造
+全く同じ個数の要素を持つ複数のﾍﾞｸﾄﾙ・または因子で構成されたﾘｽﾄといえる。
+ﾍﾞｸﾄﾙとﾘｽﾄの特徴を併せ持つ。
+
+医療データセットのﾃﾞｰﾀフレームを作成する。
+```{r}
+ptdata<-data.frame(name,temp,flu,gend,blod,sbl,stringAsFactors=FALSE)
+```
+
+stringAsFactors=FALSEがないと文字ﾍﾞｸﾄﾙをすべて因子に変換する。
+FALSEにすると妥当な時だけ文字ﾍﾞｸﾄﾙを因子に変換できる。
+
+```{r}
+ptdata
+```
+一つの要素を抽出するには名前で参照する。
+
+```{r}
+
+ptdata$name
+ptdata[c("temp","flu")]
+
+```
+ﾃﾞｰﾀﾌﾚｰﾑから特定値を取得するにはﾍﾞｸﾄﾙにアクセスするのと同じ。
+ptdata[2:3]でもtemp,flu列を取得できるがメンテのためには
+名前でやるべき。
+```{r}
+
+ptdata[1,2]　#単一指定
+
+ptdata[c(1,3),c(2,4)] #複数行
+
+```
+すべての行・列を取得する場合
+```{r}
+ptdata[,1] #全一列目
+
+
+```
+```{r}
+ptdata[1,]  #全１行
+
+
+ptdata[,]　　#全ﾃﾞｰﾀ
+
+```
+列にアクセスするには番号より名前でやるべき
+
+```{r}
+ptdata[c(1,3),c("temp","gend")]
+```
+ﾃﾞｰﾀに計算式を適用するには
+例：体温を華氏→摂氏に変換する
+
+```{r}
+ptdata$temp_c<-(ptdata$temp-32)*(5/9)
+
+ptdata[c("temp","temp_c")]
+
+```
+
+2.1.5 行列 （配列　はあとで）
+
+ﾃﾞｰﾀﾌﾚｰﾑ以外に表計算状のﾃﾞｰﾀ構造が行列。
+ﾍﾞｸﾄﾙと同じく格納できるのは同型の要素だけ。
+行列を作成するにはmatrix()関数を使う。
+行数と列数は各々のnrowとncolで指定する。
+
+```{r}
+m<-matrix(c(1,2,3,4),nrow=2,ncol=2)
+m
+```
+行だけ指定すると列は勝手にやってくれる。
+
+```{r}
+m<-matrix(c(1:6),nrow=2)
+m
+```
+ﾃﾞｰﾀﾌﾚｰﾑと同じく値を取り出すには
+
+```{r}
+m<-matrix(c(1:6),nrow=2)
+m
+m[1,]
+m[,2]
+
+
+
+```
+2.2.2 csvファイルの保存と読込
+
+ptdataというcsvが作業ディレクトリにに保存されている場合
+以下の通りにして読み込む。
+
+
+# ptdata<-read.csv("ptdata.csv",stringsAsFactors=FALSE)
+
+stringsAsFactors=FALSEは文字ﾍﾞｸﾄﾙを因子に変換しないようにするための指定。
+csvにヘッダーがない場合はheader=FALSEを指定すれば特徴量に
+自動的にV1,V2,V3...と名前を付けることができる。
+
+# mydata<-read.csv("mydata.csv",header=FALSE,stringsAsFactors=FALSE)
+
+read.csv()はread.table()の簡易版で、区切り文字がカンマのﾃﾞｰﾀを読み込む。read.tableはより多数の形式ﾃﾞｰﾀを読み込める。
+
+ﾃﾞｰﾀﾌﾚｰﾑをcsvに保存するにはwrite.csv()を使う。
+
+
+# write.csv(ptdata,file="ptdata.csv",row.names=FALSE)
+
+# row.names=FALSEは行名を上書きしないようにするための指定。
+
+
+2.3  データを調べて理解する
+
+まずｸﾗｳﾄﾞにあるusedcars.csvのアドレスエクスプローラーからコピー。
+C:\Users\user\OneDrive\Dailytask\csv
+
+```{r}
+# ありかを確認
+dir.exists("C:/Users/user")
+dir.exists("C:/Users/user/OneDrive")
+dir.exists("C:/Users/user/OneDrive/Dailytask")
+dir.exists("C:/Users/user/OneDrive/Dailytask/csv")  #これで住所確定ね。
+
+# Rに自分のホームやOneDriveの場所を教えてもらいます。
+
+
+# Sys.getenv("USERPROFILE")   # 実際のユーザーフォルダ
+# Sys.getenv("OneDrive")      # OneDriveの実際の場所
+
+
+
+#以上からワンドライブ上のusedcars.csvの場所は以下の通り。
+
+
+
+readcars<- read.csv("C:/Users/user/OneDrive/Dailytask/csv/usedcars.csv")
+
+head(readcars)
+
+```
+
+2.3 データを調べて理解する。
+
+ﾃﾞｰﾀ構造をまとめたらそれを概観し特異性を見る。
+それによってそれに適した機械学習ﾓﾃﾞﾙを選択できる。
+
+2.3.1 データの構造を調べる
+
+まずstr()にかける。
+
+```{r}
+usedcars<- read.csv("C:/Users/user/OneDrive/Dailytask/csv/usedcars.csv")
+
+str(usedcars)
+
+```
+150 obs. of  6 variables :特徴量6 中 観測値150
+
+colorを見てみる。
+$ color       : chr  "Yellow" "Gray" "Silver" "Gray" .
+              ﾃﾞｰﾀ型
+
+
+2.3.2 数値の特徴量を調べる
+
+```{r}
+summary(usedcars)
+
+#特徴量を選択する。 カッコに注意。
+
+summary(usedcars[c("price","mileage")])  #複数指定のばあい
+
+summary(usedcars$price)　　 #単一指定
+
+```
+
+
+
+代表値＝平均値(mean)と中央値(median)
+```{r}
+mean(c(36,44,56))
+
+median(usedcars$mileage)
+
+```
+最大値から最小値までの範囲
+
+```{r}
+range(usedcars$price)
+
+```
+diff()と組み合わせると標本範囲を計算できる。
+
+```{r}
+diff(range(usedcars$price))
+
+```
+第一四分位と第三四分位の間の50％は散らばりの目安で重要
+Q1とQ3の差(四分位範囲）を計算するにはIQR()を使う。
+
+```{r}
+
+IQR(usedcars$price)
+
+```
+quantile()をﾃﾞﾌｫﾙﾄで使うと五数要約を計算できる。  
+
+```{r}
+quantile(usedcars$price)
+
+```
+
+quantile()でprobs引数を指定すると任意の分位点を計算できる。
+
+```{r}
+quantile(usedcars$price,probs=c(0.01,0.09))
+```
+さらにseq()を使うと指定した連続した分位点を計算できる。
+
+```{r}
+quantile  (usedcars$price,probs=seq(from=0,to=1,by=0.2))
+
+```
+
+数字だけだとわかりにくいので、箱ひげ図で可視化する。  
+
+```{r}
+boxplot(usedcars$price,main="箱ひげ図",ylab="価格")
+
+boxplot(usedcars$mileage,main="箱ひげ図",ylab="走行距離",horizontal=TRUE)　　#横向き表示
+
+```
+
+ヒストグラム hist()を使うと、数値特徴量の分布を可視化できる。
+
+ 
+```{r}
+hist(usedcars$price,main="ヒストグラム",xlab="価格",ylab="度数",col="lightblue")
+
+hist(usedcars$price,main="ヒストグラム",xlab="走行距離",ylab="度数",col="lightgreen")
+
+
+```
+棒の数はhist()のbreaks引数で指定できる。デフォルトは10。  
+c(5000,10000,15000,20000,25000,30000)のようにも棒の幅を指定できる。 
+
+
+図を表示する。
+ onedriveのpngを表示させるには
+
+区切りは / で書くこと。
+
+
+```
+
+
+```{r} 
+#rz-6
+# knitr::include_graphics("C:/Users/WIN11USER/OneDrive/Dailytask/Study/2-3.png")
+```
+```{r}  
+#qv9
+
+knitr::include_graphics("C:/Users/user/OneDrive/Dailytask/Study/2-3.png")
+```
+```
+
+
+
+```{r, out.width="80%"}
+# knitr::include_graphics("C:/Users/WIN11USER/OneDrive/Dailytask/Study/2-3.png")
+```
+
+数値のﾃﾞｰﾀを理解する：　一様分布と正規分布
+
+変数の分布は様々な範囲に値が含まれる可能性を示す。
+サイコロの出目は一様分布
+世の中は正規分布が多い。
+
+散らばりの計測　：分散と標準偏差
+正規分布は代表値と散布度の２つで定義できる。
+中心は平均値、散らばりは標準偏差で示される。
+
+標準偏差を知るには分散を求める。分散＝σ
+
+```{r}
+
+ usedcars<- read.csv("C:/Users/user/OneDrive/Dailytask/csv/usedcars.csv")
+
+
+#usedcars<- read.csv("C:/Users/WIN11USER/OneDrive/Dailytask/csv/usedcars.csv") #RZ-6
+
+str(usedcars)
+
+var(usedcars$price)  # 分散　大きいほど散らばってる
+
+sd(usedcars$price)  #標準偏差　個々の値が平均からどのくらい離れるか
+
+#68-95-99.7　ﾙｰﾙ 1σ２σ３σ
+
+```
+
+ 2.3.3 カテゴリ値
+usedcarsのcolorはカテゴリ値はmodel,color,transmissionの３つである。カテゴリ値は名義特徴量と呼ばれる。
+stringsAsFactors=FALSEで文字ﾍﾞｸﾄﾙを因子に変換しない指定なのでfactorではなくcharacter型のﾍﾞｸﾄﾙに格納されている。
+year(年式)は数値であるが、カテゴリ値として扱うこともできる。
+
+ｶﾃｺﾞﾗﾘ型を調べるときは要約統計量ではなく表を使う。table()関数を使う。  
+1つのｶﾃｺﾞﾗﾘ値変数を調べるにはtable()を使う。
+
+```{r}
+prop.table(table(usedcars$model))  #割合を出す
+
+
+```
+小数点1桁の％で表示する
+```{r}
+
+round(prop.table(table(usedcars$color)*100),digits=3)*100
+
+
+```
+
+最頻値
+最頻値は大多数を意味しない。上の例では黒だが全体の２３％。
+最頻値は他のｶﾃｺﾞﾘとよく比較すること。
+次に多いのはシルバーだから黒とシルバーは高級車を示すのではないか。
+最頻値が複数あるか一つだけかもヒントになる。
+
+```{r}
+
+pct<-round(prop.table(table(usedcars$color)*100),digits=3)*100
+
+barplot(pct,
+        main = "色の割合",
+        xlab = "色",
+        ylab = "割合 (%)",
+        ylim = c(0, max(pct) * 1.15),
+        las = 2)   # ラベルが長いとき縦向きに
+```
+
+2.3.4  特徴量同士の関係を調べる
+
+以上までのように特徴量変数を1個ずつ調べるのは単変量解析。
+2つの特徴量の関係分析するのが2変量、複数変数を分析するのが多変量解析。
+
+
+　2変量解析
+　
+これを見るなら散布図がいい。
+x、y軸の設定は
+y軸が目的変数（従属変数）で、x軸が説明変数になる。
+priceを目的変数にして、mileageを説明変数にする。
+
+```{r}
+plot(usedcars$mileage, usedcars$price, xlab = "走行距離", ylab = "価格")  
+
+```
+
+関係を調べる方法２：二次元分割表
+
+散布図に似ているが
+行＝特徴量のテーブル
+列＝もう一方の特徴量のテーブル。
+```{r}
+
+#　install.packages("gmodels") #gmodelsをｲﾝｽﾄ)
+
+#分析前に単純化のためcolorの種類を派手と地味の
+# 二値の指標変数（ﾀﾞﾐｰ変数）２つに減らす。地味=1,派手=0
+
+library(gmodels)
+
+
+usedcars$colorconserv<-usedcars$color %in% c("Black","Silver","Gray","white")
+
+```
+%in%は左の値が右の集合に含まれるかどうかを判定する。
+含まれていれば1、含まれていなければ0を返す。
+これによりtable()で二次元分割表を作成できる。
+
+```{r}
+table(usedcars$colorconserv)
+
+# 派手が少ない。
+
+```
+```{r}
+#地味の割合をﾓﾃﾞﾙごとに分割表にする。
+
+CrossTable(x=usedcars$model,y=usedcars$colorconserv)
+
+
+```
+分割表のみかた
+割合の数字は
+ｶｲ二乗・行の合計・列計・表計に対する各セルの寄与率。
+最大関心事のﾓﾃﾞﾙごとの地味の割合。=行の合計に対する各セルの寄与率。
+ｶｲ二乗値は表内のｶｳﾝﾄ値の差が偶然のばらつきかどうかを示す。
+その確率が0.05以下なら偶然のばらつきではないと判断できる。
+つまり相関が高いということだ。
+ｶｲ二乗検定は以下の通りやる。
+
+```{r}
+#追加ﾊﾟﾗﾒｰﾀ：chisq=TRUE
+
+CrossTable(x=usedcars$model,y=usedcars$colorconserv,isq=TRUE)
+
+```
+
+
+第３章　怠惰学習　最近傍法を使った分類
+
+類は友を呼ぶ。同じようなものは似た性質を持つ。
+機械学習はこの原則に基づいてデータ分析を行う。
+つまりデータを最も近い隣接ﾃﾞｰﾀと同じｶﾃｺﾞﾘに配置する。
+本章ではこのアプローチに基づく分類器に取り組む。
+
+
+
+3.1 　最近傍法分類を理解する。
+
+最近傍法分類器はﾗﾍﾞﾙ付けされてないインスタンスを分類する。
+まずﾗﾍﾞﾙ付けされたｲﾝｽﾀﾝｽのうち似たインスタンスのｸﾗｽを割り当てる。
+人間の経験則に似ているが強力。
+適するケースは特徴量とクラスの関係が複雑で、明確な境界線を引くのが難しい場合。
+
+用途として
+画像認識・音声認識・医療診断・金融詐欺検出など。
+
+
+
+
+
+第六章　数値データを予測する　回帰法
+
+
+
+
+
+
+
+
+
+

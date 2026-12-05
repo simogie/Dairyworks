@@ -1,0 +1,1359 @@
+---
+title: "コンピュータで解く数学"
+author: "Taro Yabuki　矢吹太郎"
+date: "2026-09-08"
+output: html_document
+---
+
+# はじめに
+
+本文をここに書きます。
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+```{r}
+
+head(iris)
+
+```
+
+```{r }
+```
+
+
+
+2.MARKDOWN 基本構造の書き方
+
+---
+title: "レポートタイトル"
+output: html_document
+---
+
+# 見出し1
+ここは通常の文章です。改行は行末に半角スペース2つ。
+
+```{r , include=FALSE}
+library(ggplot2)
+```
+
+## グラフ作成例
+```{r plot-ex}
+plot(cars)
+```
+
+
+3. よく使うMarkdown・チャンクのルール
+見出し: # の後に半角スペース（# h1、## h2）
+太字: **太字**箇条書き: - または * の後に半角スペース
+Rチャンク挿入: ショートカット Ctrl + Alt + I
+チャンクオプション: echo=FALSE（コード非表示）、eval=FALSE（評価しない）
+
+
+************* ここから本文　**********************
+
+
+　コンピュータで解く数学　矢吹太郎
+
+
+１部　第４章　可視化と方程式　
+
+4-1 可視化
+
+関数ｸﾞﾗﾌの書き方と、数式で示されて領域を書く方法
+
+y = x^2 + 2x - 4 の区間[-5,3]のグラフを２種類。
+
+```{r}
+#方法①
+
+curve (x^2 + 2*x - 4, from=-5, to=3)
+
+curve (x^2 + 2*x - 4, from=-5, to=3, col="blue", lwd=2, ylab="y", xlab="x")   
+
+
+
+```
+```{r}
+#方法②  101個の点座標を与える。
+
+x<-seq(-5,3,length=101)
+y<-x^2 + 2*x - 4
+plot(x, y, type="l", col="blue", lwd=2, ylab="y", xlab="x")
+
+
+```
+
+curveには抽出点を指定するｵﾌﾟｼｮﾝがありﾃﾞﾌｫﾙﾄは101
+だからplot()でtype="l"を指定しても同じ結果になる。  
+この方法はグラフ変動が激しいとうまく概形がでないことがある。
+
+```{r}
+# y=sin(102x)のグラフをn=101,n=102,n=200で比較する。)
+
+par(mfrow=c(1,3))
+curve(sin(102*x),0,2*pi,main="n=101")
+curve(sin(102*x),0,2*pi,main="n=102",n=102)
+curve(sin(102*x),0,2*pi,main="n=200",n=200)
+
+```
+点を指定してグラフを描く方法は、点の数が少ないと概形がうまくでないことがある。
+Rでこれを防ぐには点の数を増やすか、より細かい間隔で点を指定する。
+
+
+
+4.1.2  Z=FX(X,Y)のグラフを描く方法
+
+２変数関数　f(x,y)= x^2 +y^2   領域 -1<=(x,y) <= 1 を書く
+
+```{r}
+data<-expand.grid(x=seq(-1,1,0.1),y=seq(-1,1,0.1))
+
+data$z<-data$x^2 + data$y^2
+
+lattice::wireframe(z~x*y,data)
+
+```
+
+例　4.5  等高線プロット
+z = f(x,y) = x^2 + y^2 の等高線を描く。
+
+```{r}
+
+x<-seq(-1,1,length.out=100);y<-seq(-1,1,length.out=100)
+z<-outer(x,y,function(x,y)x^2+y^2)
+contour(x,y,z)
+
+```
+4.1.3 等式や不等式で示される領域
+
+例4.6 
+等式　 x^2 + y^2 =1 で示される領域を可視化する。
+
+```{r}
+# 円周
+theta <- seq(0, 2 * pi, length.out = 200)
+x <- cos(theta)
+y <- sin(theta)
+
+plot(x, y, type = "l", asp = 1, xlab = "x", ylab = "y",
+     main = expression(x^2 + y^2 == 1))
+
+# 内部を塗りつぶす (x^2 + y^2 <= 1)
+polygon(x, y, col = adjustcolor("skyblue", alpha.f = 0.5), border = "blue")
+```
+
+```{r}
+#ggplot2
+
+library(ggplot2)
+
+theta <- seq(0, 2 * pi, length.out = 200)
+circle <- data.frame(x = cos(theta), y = sin(theta))
+
+ggplot(circle, aes(x, y)) +
+  geom_polygon(fill = "skyblue", alpha = 0.5, color = "blue") +
+  coord_fixed() +
+  labs(title = expression(x^2 + y^2 <= 1))
+
+#円周だけなら geom_polygon() を geom_path() に変えてください。
+```
+
+
+4.1.3 等式・不等式で示される領域の可視化は、Rの基本的なプロット関数やggplot2パッケージを使用して行うことができます。上記の例では、円周とその内部を描画する方法を示しました。
+
+不等式　x^2 + y^2 <= 1 で示される領域を可視化する。
+
+```{r}
+theta <- seq(0, 2 * pi, length.out = 361)
+x <- cos(theta)
+y <- sin(theta)
+
+plot(NULL, xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.5),
+     asp = 1, xlab = "x", ylab = "y",
+     main = expression(x^2 + y^2 <= 1))
+abline(h = 0, v = 0, col = "grey70")
+polygon(x, y, col = adjustcolor("steelblue", alpha.f = 0.4),
+        border = "steelblue", lwd = 2)
+
+
+```
+
+2x + 3y = 8 または　5X - 7y =-9を満たす点(x,y)の集合をグラフ化
+
+```{r}
+#2x + 3y = 8 または 5x − 7y = −9 #を満たす点の集合は、2本の直線を合わせたものです。「または」なので#、どちらか一方の直線上にあればよく、交点も含まれます。
+
+#交点は連立方程式を解くと (1, 2) です。
+
+# 2x + 3y = 8 または 5x − 7y = −9 を関数化すれば
+# 直線:y = (8 - 2x)/3  と  y = (5x + 9)/7
+
+f1 <- function(x) (8 - 2 * x) / 3
+f2 <- function(x) (5 * x + 9) / 7
+
+x <- seq(-5, 5, length.out = 200)
+
+plot(NULL, xlim = c(-5, 5), ylim = c(-5, 5), asp = 1,
+     xlab = "x", ylab = "y",
+     main = "2x + 3y = 8  または  5x - 7y = -9")
+abline(h = 0, v = 0, col = "grey70")
+lines(x, f1(x), col = "tomato", lwd = 2)
+lines(x, f2(x), col = "steelblue", lwd = 2)
+points(1, 2, pch = 19)
+text(1, 2, "(1, 2)", pos = 4)
+legend("bottomright",
+       legend = c("2x + 3y = 8", "5x - 7y = -9"),
+       col = c("tomato", "steelblue"), lwd = 2)
+```
+例4.9
+y<= x  and y>= x^2 を満たす点の集合(x,y)をグラフ化して
+
+```{r}
+#y ≤ x かつ y ≥ −x² を満たす点の集合は、直線 y = x #の下側と、放物線 y = −x² #の上側の共通部分です。「かつ」なので両方の条件が必要で、等号が付#いているため境界線も含まれます（実線）。
+
+#境界の交点は x = −x² を解くと (−1, −1) と (0, 0) です。−x² ≤ y ≤ #x を満たす y が存在するのは x(x+1) ≥ 0、つまり x ≤ −1 または x ≥ #0 のときだけです。したがって領域は、−1 < x < 0 #の部分で途切れた、左右2つの無限に伸びる領域になります。
+
+# ggplot2
+
+
+library(ggplot2)
+
+g <- expand.grid(x = seq(-4, 4, length.out = 600),
+                 y = seq(-8, 4, length.out = 600))
+g$inside <- g$y <= g$x & g$y >= g$x^2
+
+xs <- seq(-4, 4, length.out = 400)
+
+ggplot() +
+  geom_raster(data = g, aes(x, y, fill = inside)) +
+  scale_fill_manual(values = c(`FALSE` = NA, `TRUE` = "#4682B455"),
+                    guide = "none") +
+  geom_line(data = data.frame(x = xs, y = xs), aes(x, y),
+            colour = "tomato", linewidth = 1) +
+  geom_line(data = data.frame(x = xs, y = xs^2), aes(x, y),
+            colour = "steelblue", linewidth = 1) +
+  annotate("point", x = c(-1, 0), y = c(-1, 0), size = 2.5) +
+  coord_cartesian(xlim = c(-4, 4), ylim = c(-8, 4)) +
+  labs(title = expression(y <= x ~ "and" ~ y >= x^2)) +
+  theme_minimal()
+
+#4682B455 は、16進数で色を表すカラーコードで、末尾に透明度が付いた#形式です。
+
+#  46  82  B4  55
+#  R   G   B   A
+
+#ベースR
+
+
+x <- seq(-4, 4, length.out = 600)
+y <- seq(-8, 4, length.out = 600)
+z <- outer(x, y, function(x, y) y <= x & y >= x^2)
+
+image(x, y, z, col = c("white", adjustcolor("steelblue", 0.4)),
+      xlab = "x", ylab = "y",
+      main = expression(y <= x ~ "and" ~ y >= x^2))
+abline(h = 0, v = 0, col = "grey70")
+abline(0, 1, col = "tomato", lwd = 2)
+curve(-x^2, add = TRUE, col = "steelblue", lwd = 2)
+points(c(-1, 0), c(-1, 0), pch = 19)
+```
+
+領域に対する操作
+領域の面積を求める
+
+ x^2 + y^2 =1 で示される領域(region)をグラフ化した領域の長さは？
+また
+　x^2 + y^2 <= 1 で示される領域の面積は、円の面積公式を使って求めることができます。半径 r = 1 の円の面積は次のように計算されます。
+　
+x² + y² = 1（円周）の長さ
+
+これは半径 1 の円の周なので、長さは次のとおりです。
+
+L = 2πr = 2π ≈ 6.283
+
+x² + y² ≤ 1（円の内部と境界）の面積
+
+半径 1 の円板なので、面積は次のとおりです。
+
+S = πr² = π ≈ 3.142
+
+積分で確かめると、上半分の面積は y = √(1 − x²) を −1 から 1 まで積分したものです。
+
+∫₋₁¹ √(1 − x²) dx = π/2
+
+これを2倍すると π になります。
+
+R では次のように数値で確認できます。
+
+```{r}
+# 円周の長さ（弧長を数値積分）
+integrate(function(t) sqrt(sin(t)^2 + cos(t)^2), 0, 2 * pi)$value  # 6.283185
+
+# 面積（上半分を積分して2倍）
+2 * integrate(function(x) sqrt(1 - x^2), -1, 1)$value              # 3.141593
+
+# モンテカルロ法でも近似できる
+set.seed(1)
+n <- 1e6
+x <- runif(n, -1, 1); y <- runif(n, -1, 1)
+4 * mean(x^2 + y^2 <= 1)                                           # 約3.14
+```
+
+
+モンテカルロ法では、一辺 2 の正方形（面積 4）にランダムに点を打ち、円の内側に入った割合を 4 倍しています。
+
+円周の長さを求める式は、領域が「線」なので長さ、不等式の領域は「面」なので面積と、次元が違う点にも注意してください。　
+　
+例4.11
+y<= x  and y>= x^2 を満たす点の集合(x,y)をグラフ化して領域面積を求める
+
+```{r}
+
+library(ggplot2)
+
+g <- expand.grid(x = seq(-0.5, 1.5, length.out = 600),
+                 y = seq(-0.5, 1.5, length.out = 600))
+g$inside <- g$y <= g$x & g$y >= g$x^2
+
+xs <- seq(-0.5, 1.5, length.out = 400)
+
+ggplot() +
+  geom_raster(data = g, aes(x, y, fill = inside)) +
+  scale_fill_manual(values = c(`FALSE` = NA, `TRUE` = "#4682B455"),
+                    guide = "none") +
+  geom_line(data = data.frame(x = xs, y = xs), aes(x, y),
+            colour = "tomato", linewidth = 1) +
+  geom_line(data = data.frame(x = xs, y = xs^2), aes(x, y),
+            colour = "steelblue", linewidth = 1) +
+  annotate("point", x = c(0, 1), y = c(0, 1), size = 2.5) +
+  coord_fixed(xlim = c(-0.5, 1.5), ylim = c(-0.5, 1.5)) +
+  labs(title = expression(x^2 <= y ~ "and" ~ y <= x)) +
+  theme_minimal()
+
+#面積
+
+#上側が直線 y = x、下側が放物線 y = x² なので、0 から 1 まで積分します。
+
+# ∫₀¹ (x − x²) dx = [x²/2 − x³/3]₀¹ = 1/2 − 1/3 = 1/6
+
+
+integrate(function(x) x - x^2, 0, 1)$value   # 0.1666667
+
+```
+
+
+この結果をy=xと y=x^2の交点のｘ座標a,b(a<b)と定積分を利用して解くには
+
+手順
+
+交点の x 座標を求める
+
+x = x² を解くと x² − x = 0、つまり x(x − 1) = 0 なので、a = 0、b = 1 です。
+
+a ≤ x ≤ b での上下関係を確認する
+
+たとえば x = 0.5 では x = 0.5、x² = 0.25 なので、直線 y = x が上、放物線 y = x² が下です。
+
+（上側の関数 − 下側の関数）を a から b まで積分する
+
+S = ∫ₐᵇ (x − x²) dx = ∫₀¹ (x − x²) dx = [x²/2 − x³/3]₀¹ = 1/2 − 1/3 = 1/6
+
+公式を使った別解
+
+この被積分関数は、交点 a, b を使って次のように書けます。
+
+x − x² = −(x² − x) = −(x − a)(x − b)
+
+そこで、放物線と直線で囲まれた面積についての有名な公式が使えます。
+
+∫ₐᵇ (x − a)(x − b) dx = −(b − a)³/6
+
+よって、
+
+S = −∫ₐᵇ (x − a)(x − b) dx = (b − a)³/6 = (1 − 0)³/6 = 1/6
+
+この公式は、「x² の係数が 1 の放物線と直線で囲まれる面積は (b − a)³/6」と覚えられます（x² の係数が k なら |k|(b − a)³/6）。積分を実際に計算しなくても、交点の x 座標がわかれば面積が出せます。
+
+Rで確認
+
+```{r}
+# 交点: x^2 - x = 0 の解
+
+roots <- polyroot(c(0, -1, 1))        # 係数は低次から: 0 + (-1)x + 1x^2
+
+ab <- sort(Re(roots))                 # a = 0, b = 1
+a <- ab[1]; b <- ab[2]
+
+# 定積分
+
+integrate(function(x) x - x^2, a, b)$value   # 0.1666667
+
+# 公式 (b - a)^3 / 6
+
+(b - a)^3 / 6                                # 0.1666667
+
+
+```
+
+
+インタラクティブな可視化
+例4.12
+ﾊﾟﾗﾒｰﾀcを含む領域 x^3 + y^3 - 3xy = cをインタラクティブに
+設定できる形式でグラフ化する。
+app4_12.Rを参照
+
+
+4.2  方程式
+
+以下の方程式を解け。
+
+x^2 + 2x -4  = 0
+
+```{r}
+
+#Rでは polyroot() を使うか、解の公式を直接書く方法があります。
+#方法1: polyroot()(係数を低次から順に指定)
+#c(-4, 2, 1) は方程式の係数を、次数の低い項から順に並べたものです。
+
+#x² + 2x − 4 = 0 を、定数項 → x の係数 → x² の係数の順に読むと、
+
+# 定数項: −4
+#x の係数: 2
+#x² の係数: 1
+#になるので、c(-4, 2, 1) になります。
+
+polyroot(c(-4, 2, 1))
+
+#出力は複素数形式で表示されます。実数部だけ取り出すなら:
+
+Re(polyroot(c(-4, 2, 1)))　　#[1]  1.236068 -3.236068
+
+#3次式でも polyroot() の使い方は同じで、係数を低次から順に並べるだけです。
+
+#例: x³ − 6x² + 11x − 6 = 0
+
+
+polyroot(c(-6, 11, -6, 1))
+
+#出力はこうなります(微小な虚数部が付くことがあります)。
+
+#[1] 1+0i 2+0i 3-0i
+
+#解は x = 1, 2, 3 です(因数分解すると (x−1)(x−2)(x−3))。
+
+#数値誤差で虚数部が 1e-16 程度の値になることが#あるので、丸めて実数部を取るときれいに出ます。
+
+round(Re(polyroot(c(-6, 11, -6, 1))), 6)
+
+
+
+#方法2: 解の公式
+
+
+a <- 1; b <- 2; c <- -4
+D <- b^2 - 4*a*c
+x <- c((-b + sqrt(D)) / (2*a), (-b - sqrt(D)) / (2*a))
+x
+
+#方法3: uniroot()(数値的に1つずつ求める)
+
+
+f <- function(x) x^2 + 2*x - 4
+uniroot(f, c(0, 3))$root    # 正の解
+uniroot(f, c(-4, -2))$root  # 負の解
+
+#解
+
+#判別式 D = 4 + 16 = 20 なので、
+
+# x = −1 ± √5
+
+#数値では x ≈ 1.236068、x ≈ −3.236068 です。
+
+
+```
+
+4.3 連立方程式
+
+以下の連立方程式を解け。
+
+2X + 3Y = 8
+5X - 7Y = -9
+
+連立一次方程式は solve() で解けます。係数行列 A と右辺ベクトル b を作り、A x = b を解きます。
+
+```{r}
+A <- matrix(c(2, 3,
+              5, -7),
+            nrow = 2, byrow = TRUE)
+b <- c(8, -9)
+
+solve(A, b)
+
+```
+
+出力:
+
+[1] 1.0000000 2.0000000
+
+解
+
+X = 1, Y = 2
+
+ポイント
+
+matrix() は既定で列ごとに値を詰めるので、数式の見た目どおり行ごとに書くには byrow = TRUE が必要です。byrow = TRUE を忘れると係数が転置されて別の問題になります。
+solve(A, b) は逆行列を作らずに解くので、solve(A) %*% b より精度・速度の面で優れています。
+検算は A %*% solve(A, b) で b (8, -9) に戻ることを確認できます。
+
+```{r}
+A %*% solve(A, b)  # [1]  8 -9)     
+```       
+
+
+4.4 数値的に説く方程式
+
+以下の方程式を解け
+2^X + sin(X) = 0
+
+この方程式は解析的には解けないので、Rで数値的に求めます。
+
+まず解の様子を確認
+
+2^X は常に正なので、sin(X) < 0 かつ sin(X) = −2^X となる X が解です。
+
+X ≥ 0 では 2^X ≥ 1 で sin(X) ≥ −1 なので、解はありません。
+X が負の側では、X → −∞ で 2^X → 0 になるので、解が無限個あります。
+
+図を書いてみる
+```{r}
+f <- function(x) {2^x + sin(x)}
+uniroot (f, c(-2,0))
+
+library(ggplot2)
+
+df <- data.frame(x = seq(-15, 2, length.out = 2000))
+df$y <- f(df$x)
+
+ggplot(df, aes(x, y)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_point(data = data.frame(x = roots[roots > -15], y = 0),
+             color = "red", size = 2) +
+  labs(x = "x", y = "f(x) = 2^x + sin(x)")
+
+```
+
+
+
+
+
+```{r}
+#方法: uniroot()
+
+f <- function(x) 2^x + sin(x)
+
+# 一番大きい解
+
+uniroot(f, c(-1, -0.5))$root
+
+#結果は約 X ≈ −0.676 です。
+
+#複数の解をまとめて求める
+
+
+f <- function(x) 2^x + sin(x)
+
+# 区間を細かく刻み、符号が変わる所を探す
+
+xs <- seq(-20, 1, by = 0.01)
+ys <- f(xs)
+idx <- which(ys[-length(ys)] * ys[-1] < 0)
+
+roots <- sapply(idx, function(i) uniroot(f, c(xs[i], xs[i + 1]), tol = 1e-12)$root)
+roots
+
+#大きい方から順に、おおよそ次のような解が得られます。
+
+#X ≈ -0.676, -6.296, -9.423, -12.566, ...
+
+
+```
+
+
+ポイント
+
+uniroot() は区間の両端で f の符号が逆でないと動かないので、区間の指定が必要です。
+2番目以降の解は、sin(X) = 0 となる X = −2π, −3π, … のすぐ近くにあります。ここで 2^X がごく小さい正の値なので、sin(X) = −2^X を満たすように少しだけずれます。
+刻み幅 0.01 より狭い範囲で符号が変わる解があると、取りこぼします。解が非常に近接する場合は by を小さくしてください。
+
+
+
+4.3 不等式
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+　
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+##第Ⅱ部　統計  p74
+
+###第6章　１次元ﾃﾞｰﾀ #####
+
+大学統計　記述統計(データを要約）・推測統計（母集団を推測）
+
+ﾃﾞｰﾀ
+得点a
+
+36,43,53,55,56,56,57,60,61,73
+
+得点b
+
+34,39,39,49,50,52,52,55,83,97
+
+6.2 ﾋｽﾄｸﾞﾗﾑ
+
+```{r hista}
+a<- c(36,43,53,55,56,56,57,60,61,73)
+b<- c(34,39,39,49,50,52,52,55,83,97)
+hist(a)
+hist(b)
+
+```
+
+ﾃﾞｰﾀ  c( 7,3,1,3,4,7,7,7,10,3)各々の個数を調べる。
+
+```{r}
+
+x <- c(7, 3, 1, 3, 4, 7, 7, 7, 10, 3)
+(f <- table(x))
+
+f["7"]
+
+```
+
+6,2,3 箱ひげ図
+複数の1次元ﾃﾞｰﾀの分布を比べるには
+各々のﾋｽﾄｸﾞﾗﾑを描くか
+箱ひげ図をかくのがいい方法。
+ｸﾞﾙｰﾌﾟA,Bの得点分布を箱ひげ図で比較
+
+ﾃﾞｰﾀ
+得点a
+
+36,43,53,55,56,56,57,60,61,73
+
+得点b
+
+34,39,39,49,50,52,52,55,83,97
+
+```{r}
+
+a<- c(36,43,53,55,56,56,57,60,61,73)
+b<- c(34,39,39,49,50,52,52,55,83,97)
+
+boxplot(a,b,names=c("A","B"))
+      
+```
+
+ﾃﾞｰﾀを昇順（小さい分）に並べ替えたとき
+最初の値：最小値
+25％の値：　第一四分位数
+50％のの値：第二四分位数・中央値
+75％のの値：第三四分位数
+最後の値：　最大値
+
+```{R}
+```
+
+![1次元ﾃﾞｰﾀ処理](D:/R/PNG/1D_ind.png)
+![1次元ﾃﾞｰﾀ処理2](D:/R/PNG/1Dind2.png)
+カウントや合計を求める
+
+```{r}
+b<- c(34,39,39,49,50,52,52,55,83,97)
+sum(b)/length(b)
+
+```
+
+6.3.2 散らばりの指標　分散と標準偏差
+
+上記のｸﾞﾙｰﾌﾟA,Bの平均点はどちらも同じだが散らばり値は違う。
+
+![ちらばり](D:/R/PNG/ST1.png)
+
+例6.6 ｸﾞﾙｰﾌAの得点の平均との差の平均を求めて０を得る。
+Rの分散は不偏分散、標準偏差は√不偏分散　のこと。
+
+```{r}
+a<- c(36,43,53,55,56,56,57,60,61,73)
+
+mean(a-mean(a))
+```
+ｸﾞﾙｰﾌﾟＢの不偏分散を求める。
+
+```{r}
+
+a<- c(36,43,53,55,56,56,57,60,61,73)
+b<- c(34,39,39,49,50,52,52,55,83,97)
+
+sum((b-mean(b))^2)/(length(b)-1)
+```
+![標準化](D:/R/PNG/633.png)
+
+
+6.8 ｸﾞﾙｰﾌﾟAを標準化し標準化変量を得る。
+```{r}
+
+a<- c(36,43,53,55,56,56,57,60,61,73)
+
+(z<-scale(a))
+
+```
+
+6.9 標準化変量の平均と標準偏差を求めて0,1を得る。
+
+```{r}
+a<- c(36,43,53,55,56,56,57,60,61,73)
+(z<-scale(a))
+
+c(mean(z),sd(z))
+
+```
+
+6.8の定義に基づきAを標準化して、標準化変量0,1を得る。
+
+
+```{r}
+a<- c(36,43,53,55,56,56,57,60,61,73)
+(z<-scale(a))
+
+
+c(mean(z),sd(z))
+
+```
+標準化変量にx1 ~ xn の標準偏差sを掛けxバーを足すと元に戻る。
+
+```{r}
+a<- c(36,43,53,55,56,56,57,60,61,73)
+(z<-scale(a))
+
+sd(a)*z+mean(a)
+
+```
+
+6.10 aの偏差値を求める
+
+```{r}
+# scale()の戻り値は行列形式のため as.vector() でベクトルに変換
+dev_scores <- 50 + 10 * as.vector(scale(a))
+
+dev_scores
+
+```
+
+
+第７章　２次元ﾃﾞｰﾀ(変数が二つのこと)
+
+2Dﾃﾞｰﾀの例
+
+![2D](D:/R/PNG/2D.png)
+
+このデータを散布図で可視化する。
+
+```{r}
+x<-c(35,45,55,65,76)
+y<-c(114,124,143,158,166)
+plot(x,y)
+
+```
+7.2 共分散と相関係数
+
+上の図を見るとｘとｙは正相関の傾向がありそう。
+その傾向を定量化するのが共分散分析と相関係数。
+
+共分散
+![2D](D:/R/PNG/kyou.png)
+```{r}
+x<-c(35,45,55,65,76)
+y<-c(114,124,143,158,166)
+
+cov(x,y)
+
+```
+![2D](D:/R/PNG/kyou2.png)
+```{r}
+x<-c(35,45,55,65,76)
+y<-c(114,124,143,158,166)
+
+cov(data.frame(x,y))
+
+```
+
+7.2.1 定義に基づく計算
+
+ｘ、ｙの共分散を計算
+
+```{r}
+x<-c(35,45,55,65,76)
+y<-c(114,124,143,158,166)
+
+sum((x-mean(x))*(y-mean(y)))/(length(x)-1)
+
+
+```
+7.2.2 相関係数の定義に基づく計算
+![2D](D:/R/PNG/cor.png)
+```{r}
+
+x<-c(35,45,55,65,76)
+y<-c(114,124,143,158,166)
+
+cor(x,y)
+
+```
+![2D](D:/R/PNG/sou.png)
+
+
+
+7.3 回帰分析
+![2D](D:/R/PNG/kaik.png)
+![2D](D:/R/PNG/kaik2.png)
+```{r}
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+data<-data.frame(x,y)
+
+(model <- lm(y ~ x, data = data))
+
+```
+
+7.6 表にないｘ値に」対応するｙを予測ｋする例
+ｘ＝40に対応するｙ値を予測値120を得る。
+
+```{r}
+
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+data<-data.frame(x,y)
+
+predict(model,list(x=40))
+
+```
+
+```{r}
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+data<-data.frame(x,y)
+
+(model <- lm(y ~ x, data = data))
+
+plot(data);abline(model)
+                  
+```
+回帰係数の推定値を簡単に得る方法
+![png](D:/R/PNG/kai3.png)
+```{r}
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+a<-cov(x,y)/var(x);b<-mean(y)-a*mean(x)
+c(a,b)
+
+```
+このデータにないｘに対応するｙ値の予測法
+①このデータに会う直線はy=1.38x + 65.1
+②このデータにないｘに対応するｙ値の予測法
+
+このデータにｙ＝ax + bを当てはめる回帰分析を行い
+推定値1.38 65.1を得る。
+次にこの回帰式を使ってｘ＝40に対応するｙ値(120.3)を予測する。
+回帰係数の推定値1.38 65.1
+
+```{r}
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+data<-data.frame(x,y)
+(model <- lm(y ~ x, data = data))
+
+```
+x＝40に対応するｙ値を予測値120を得る。
+
+```{r}
+predict(model,list(x=40))
+
+```
+注意すべきことは相関関係＝因果関係ではない、ということ。
+
+相関関係や回帰式で分かることは２変数間の直線的関係。
+アンスコムの例を使って説明する。
+
+![png](D:/R/PNG/kai5.png)
+
+![png](D:/R/PNG/kai6.png)
+```{r}
+x<-c(35,45,55,65,75)
+y<-c(114,124,143,158,166)
+print(cor(anscombe$x1,anscombe$y1))
+print(model <- lm(y1 ~x1, data = anscombe))
+plot(anscombe$x1,anscombe$y1);abline(model)
+
+```
+
+第８章　確率変数と確率分布
+![png](D:/R/PNG/kak.png)
+A<=3, B{偶数}, c{1} とする。 
+A∩B={2}
+A∪B ={1,2,3,4,6}
+
+![png](D:/R/PNG/kar1.png)
+
+![png](D:/R/PNG/kar2.png)
+![png](D:/R/PNG/kar3.png)
+サイコロを振る行為を試行、それによって得る確率変数＝実現値。
+rndを実行すると確率分布に近づく。
+
+
+8.1.1 離散一様分布
+![png](D:/R/PNG/kar4.png)
+![png](D:/R/PNG/kar5.png)
+
+![png](D:/R/PNG/kar6.png)
+
+
+離散一様分布に従う乱数
+
+```{r}
+x<-1:6
+data<-sample(x,size=1000,replace=TRUE)
+hist(data)
+```
+乱数のﾋｽﾄｸﾞﾗﾑと確率関数のグラフは似ている。
+ﾋｽﾄｸﾞﾗﾑを書く際、1,2,..6を別々位数えるために
+境界を0.5m1.5..6.5とする。
+ﾋｽﾄｸﾞﾗﾑと確率（密度）関数をまとめて書くには
+ヒストグラムの縦軸を頻度ではなく密度にして、全面積が１とする。
+
+```{r}
+y<-rep(1/6,6)  #確率関数の値
+hist(data,breaks=seq(0.5,6.5,1),freq=FALSE)
+points(x,y)
+
+```
+二項分布（コインの裏表の確率分布）
+二項分布 Bin(n,p)の確率関数
+コインを１０回投げて表が出る回数の確率分布を求める。
+X~Bin(10,0.5)
+
+
+```{r}
+dbinom(0:10,size=10,prob=0.5)
+
+```
+例　
+X~Bin(10,3/10)の値が3にある確率を求める。
+
+```{r}
+
+dbinom(3,size=10,prob=3/10)
+
+```
+略しても同じ
+
+```{r}
+dbinom(3,10,3/10)
+```
+
+二項分布に従う乱数
+Bi(10,3/10)に従う乱数を1000個発生させヒストグラム作成
+
+```{r}
+n<-10;p<-3/10
+data<-rbinom(1000,n,p)
+hist(data)
+```
+乱数ﾋｽﾄｸﾞﾗﾑと確率関数のグラフは似ている。
+ヒストグラムを書くときは1,2,..10wを別々に数えるため
+境界を-0.5,0.5,...10.5とする.
+
+```{r}
+x<-0:n;y<-dbinom(x,n,p)
+hist(data,breaks=seq(-0.5,n+0.5,1),freq=FALSE)
+points(x,y)
+
+```
+累積分布関数
+x→P(X ≤ x)を累積分布関数という。
+
+X~Bi(10,3/10)の値が３以下になる確率(0.65)を求める。
+
+方法①　累積分布関数をF使う。
+
+```{r}
+pbinom(3,10,3/10)
+
+```
+確率関数f を使う方法。
+
+```{r}
+
+sum(dbinom(0:3,10,3/10))
+
+```
+連続型の確率分布
+![png](D:/R/PNG/rka.png){width=400}
+確率密度関数の定義枠を-∞から∞までつまり実数全部とすることがある
+
+![png](D:/R/PNG/rka1.png){width=500}
+8.2.2 連続一様分布
+確率密度関数が定数関数である確率分布。u(a,b)
+
+例　Ｘ～U(0,360)の次の確率を求める。
+
+①　X<=200 (Ｆ＝200)の確率を求める。         5/9  0.556
+②　X<=150 (F＝150)の確率を求める。          5/12 0.417
+⓷　150<=X<=200の確率F(200)-F(150) を求める。5/36 0.139
+
+```{r}
+
+F<-function(x){punif(x,0,360)}
+c(F(200),F(150),F(200)-F(150))
+
+```
+連続一様分布に従う乱数
+例8.8 U(0,360)に従う乱数を1000個作成しヒストグラムを書く
+
+```{r}
+hist(data<-runif(1000,0,360))
+```
+乱数のﾋｽﾄｸﾞﾗﾑと確率関数のグラフは似ている。
+乱数ﾋｽﾄｸﾞﾗﾑと確率関数　U(0,360)の確率密度関数のグラフを
+まとめて書いて似ていることを確認する。
+階級数はスタージェス公式で決める。
+ｻﾝﾌﾟﾙ数n=1000なので階級数は1+log2(n)≒11
+ceilingは小数点以下を切り上げる関数。
+
+```{r}
+n<-1000
+print(ceiling(1 + log2(n)))
+       
+```       
+```{r}
+data<-runif(1000,0,360)
+hist(data,freq=FALSE)
+curve(dunif(x,0,360),add=TRUE)
+
+```
+
+8.2.3　正規分布
+
+![png](D:/R/PNG/sk.png)
+x ~ N(6,2^2) 意味は
+X（確率変数）は、平均が 6、分散が 2^2（＝4）の正規分布に従う」
+σは標準偏差、σ^2は分散、μは平均値を表す。
+つまり平均6　で標準偏差±３σ以内になる確率は？
+累積分布関数（Ｆ）でF(μ-3σ)～F(μ+3σ)の確率0.997を求める。
+
+```{r}
+
+pnorm(6+3*2,6,2)-pnorm(6-3*2,6,2)
+
+```
+直接確率を計算する
+
+p(6-3*2)<=X<=6+3*2)=p(-3<=Z<=3)=0.997
+
+確率密度関数をつかう
+![png](D:/R/PNG/kar7.png)
+```{r}
+F<-function(x){dnorm(x,6,2)}
+integrate(Vectorize(F),lower=6-3*2,upper=6+3*2)
+
+```
+8.2.4　正規分布の確率密度関数
+
+![png](D:/R/PNG/kar8.png)
+![png](D:/R/PNG/kar9.png)
+```{r}
+curve(dnorm(x,0,1),-6,6)
+curve(dnorm(x,2,1),-6,6,lty=2,add=TRUE)#破線
+
+```
+σの値を変えると分布の広がりが変わる。
+標準偏差シグマを大きくすると幅が大きくなるり逆も真なり。
+平均μの値を大きくすると右へ動き逆も真。
+
+![png](D:/R/PNG/kar10.png)
+![png](D:/R/PNG/kar11.png)
+
+
+8.3.1 離散型の確率分布
+例）宝１枚購入したときの当選金ｘが従う確率分布
+
+![png](D:/R/PNG/kar12.png)
+```{r}
+xs<-c(0,100,100,1000);ps<-c(0.9,0.08,0.015,0.005)
+data<-sample(xs,1000,replace=TRUE,prob=ps)
+table(data)
+
+```
+
+8.4 期待値
+![png](D:/R/PNG/kar13.png)
+確率分布の平均を求めて答え73を得る。
+
+```{r}
+xs<-c(0,100,1000,10000);ps<-c(0.9,0.08,0.015,0.005)
+sum(xs*ps)
+
+```
+8.4.2 確率変数の分散と標準偏差
+確率変数の値がその平均の周りにどの程度散らばっているかを表す指標のひとつが分散。
+確率変数ｘの分散ｖ(x)の平方根が標準偏差。
+
+例8.19  上記8.11例　の確率分布Aに従う確率変数ｘの分散を求める。
+![png](D:/R/PNG/kar14.png)
+
+```{r}
+xs <- c(0, 100, 1000, 10000)
+ps <- c(0.9, 0.08, 0.015, 0.005)
+
+ex <- sum(xs * ps)           # 期待値 E[X] = 73
+vx <- sum((xs - ex)^2 * ps)  # 分散 V[X]
+vx
+
+
+```
+
+第９章　多次元の確率分布
+
+9.5 多次元正規分布　p141
+
+17章の行列を勉強してから戻ること。
+
+
+```{r}
+
+```
+
+第10章　推測統計
+
+![png](D:/R/PNG/st.png){width=400}
+![png](D:/R/PNG/st2.png)
+
+
+第10章　推測統計
+母集団分布について推測する
+母平均uの推定量 →　ﾊｯﾄu  
+推定量の実現値　→　推定値
+
+
+10.1.2 点推定
+
+ﾃﾞｰﾀに合う確率分布を求める。
+
+①まず確率分布の候補を正規分布・二項分布などの確率分布の
+どれかを特定する。→統計的モデル。
+例として統計的モデルを正規分布とする。
+二つのﾊﾟﾗﾒｰﾀ（母数）母平均μと母分散　σ^2を推定すると
+確率分布が決まる。
+
+このようにﾊﾟﾗﾒｰﾀ）母平均μと母分散　σ^を求めて確率分布を決めることを点推定という。
+
+
+
+例題　母平均の点推定
+
+1,母平均  μ =2　
+2,母分散　σ = 3^2
+
+ 母分散　σから　母平均　μ =2　を推定する。
+ n=5,n=50のそれぞれでＮ(2,3^2)に従うn個の乱数の平均を求める作業をそれぞれ10000回繰り返して出た実現値の標本平均と分散をもとめて約2 と0.18になるか調べる。
+ 
+```{r}
+mu<-2; sigma <-2^3;
+data1<-replicate(10000,mean(rnorm(5,mu,sigma)))
+data2<-replicate(10000,mean(rnorm(50,mu,sigma)))
+rbind(c(mean(data1),var(data1)),c(mean(data2),var(data2)))
+
+```
+50回の方が正解に近い。
+回数が多いほど正解に近づくことを検証する。
+nが大きくなるほど平均値の散らばりが小さくなり平均2に近づく。
+
+```{r}
+#上と一緒
+mu<-2; sigma <-2^3;
+data1<-replicate(10000,mean(rnorm(5,mu,sigma)))
+data2<-replicate(10000,mean(rnorm(50,mu,sigma)))
+rbind(c(mean(data1),var(data1)),c(mean(data2),var(data2)))
+
+#ここから
+xlim<-c(min(c(data1,data2)),max(c(data1,data2)))　#横軸を合わせる
+par(mfrow=c(1,2))
+
+hist(data1,xlim=xlim);hist(data2,xlim=xlim)
+par(mfrow=c(1,1))
+
+```
+
+母分散の点推定
+
+不明の母集団からn個の標本を使って母分散を推定するｼﾐｭﾚｰｼｮﾝ。
+出た図は本文と違う。
+
+```{r}
+#上と一緒（データ作成）
+mu<-2; sigma <-2^3;
+data1<-replicate(10000,mean(rnorm(5,mu,sigma)))
+data2<-replicate(10000,mean(rnorm(50,mu,sigma)))
+rbind(c(mean(data1),var(data1)),c(mean(data2),var(data2)))
+
+
+
+```
+```{r}
+#ここから
+
+
+xlim<-c(min(c(data1,data2)),max(c(data1,data2)))　#横軸を合わせる
+
+par(mfrow=c(1,2))
+hist(data1,xlim=xlim);hist(data2,xlim=xlim)
+par(mfrow=c(1,1))
+
+
+
+```
+
+正規分布から発生する確率分布
+
+統計量が従う確率分布を標本分布という。
+ｶｲ二乗分布・ｔ分布・Ｆ分布を紹介する。
+これが何の役に立つかは後述。
+
+ｶｲ二乗分布
+n=4,母平均μ=5,母分散σ^2=7^2のｶｲ二乗分布に従う乱数をn個生成し
+Y=Σ(Xi-μ)^2/σ^2を1万回計算しそのﾋｽﾄｸﾞﾗﾑとＸ^2(N-1)の確率密度関数のグラフが似ていることを確認する。
+
+```{r}
+
+n<-4; mu<-5; sigma<-7
+f<-function(X){(n-1)*var(X)/sigma^2} #F分布に従う乱数作成関数
+data<-replicate(10000,f(rnorm(n,mu,sigma)))
+hist(data,freq=FALSE)
+curve(dchisq(x,n-1),add=TRUE)
+
+```
+t分布
+n=4,母平均μ=5,母分散σ^2=7^2の乱数をn個作成し
+T=(Xi-μ)/√σ^2/nを1万回計算しその実現値のﾋｽﾄｸﾞﾗﾑとt(n-1)の確率分布が似ていることを見る。
+
+```{r}
+n<-4; mu<-5; sigma<-7
+t<-function(X){(mean(X)-mu)/(sqrt(var(X)/n))}
+data<-replicate(10000,t(rnorm(n,mu,sigma)))
+hist(data,freq=FALSE,xlim=c(-4,4),
+     breaks=seq(1.1*min(data),1.1*max(data),0.5))
+curve(dt(x,n-1),add=TRUE)
+
+```
+
+10.2.3 F分布
+![png](D:/R/PNG/F.png)
+略
+
+10.3 仮設検定
+![png](D:/R/PNG/kas.png)
+期待値は0.6 )4/10x1.5
+
+
+![png](D:/R/PNG/kas1.png){width=400}
+
+![png](D:/R/PNG/kas2.png){width=400}
+検定　p値を求めたら0.036 
+このp値は有意水準0.05より小さいので帰無仮説を棄却する。稀なことが起きた。
+
+```{r}
+install.packages("exactci")
+library(exactci)
+
+
+n<-15;p0<-4/10 ;exactci::binom.exact(2,n,p0,tsmethod="minlike")
+
+#pvalueのところにp値が表示される
+
+```
+
+片側検定
+当選確率は4/10より小さいと思ったときの検定では
+無仮説h0は同じだが対立仮説、この場合はあたりが少ない場合を稀だとみなす。
+そしてその確率をｐ値とする。
+このように確率分布の左側で考える検定を左側検定
+右側で考える検定を右片側検検定という。
+
+# **
+
+
+
+
+
